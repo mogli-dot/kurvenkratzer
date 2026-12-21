@@ -1374,13 +1374,18 @@ async function lvNz(code){if(LV.nz||LV.r)return;LV.nz=code?'rein':'auf';LV.nzC=c
  try{const r=code?await nzBeitreten(code,(t,d)=>{if(S!='live')return false;const n=t>8&&!d.antwort?'Warte auf den Gastgeber. Er muss Kurvenkratzer gerade offen haben.':t>4?'Verbinde mit Raum '+code+' ...':'';if(n!=LV.nzT){LV.nzT=n;LV.sig='';lvBild()}}):await nzOeffnen();LV.nz=0;if(S!='live'){r.verlassen();return}lvVerbunden(r);if(code)lvRein(r.code);else lvAuf_(r.code)}catch(e){LV.nzF=e&&e.message!==undefined?e.message:'Das hat nicht geklappt.'}LV.nz=0;LV.nzT='';LV.sig='';lvBild()}
 /* Verbindung ist endgültig vorbei */
 function lvEnde0(){LV.raum=0;LV.da=2;LV.P.clear();LV.r=0;LV.h=0;if(S=='live')lvBild();else if(G.live&&S=='race')say('Verbindung weg',2,1,'Du fährst allein weiter')}
-const lvMich=()=>lvSetz({kk:1,n:save.nm,c:ci,d:DF.map(k=>save.d[ci][k]),pk:LV.pk});
+/* Auto im Raum: jedes Auto nur einmal. Wer später kam, weicht aus, notfalls auf einen Leihwagen */
+const lvC=()=>LV.r&&LV.lc>=0?LV.lc:ci;
+const lvMich=()=>{const c=lvC();lvSetz({kk:1,n:save.nm,c,lw:autoDa(c)?null:1,d:DF.map(k=>save.d[c][k]),pk:LV.pk})};
+const lvBelegt=vor=>{const L=lvRaumLeute(LV.r),i=L.findIndex(p=>p.me);return new Set(L.filter((p,j)=>!p.me&&(!vor||j<i)).map(p=>p.c))};
+function lvAutoPruef(){if(!LV.r||S!='live'||LV.nz)return;const c=lvC(),A=lvBelegt(0),V=lvBelegt(1);if(!V.has(c)&&(autoDa(c)||![...Array(CARS.length).keys()].some(i=>autoDa(i)&&!A.has(i))))return;
+ const r=i=>(c+i)%CARS.length,K=[...Array(CARS.length).keys()].map(r);let n=K.find(i=>autoDa(i)&&!A.has(i));if(n===undefined)n=K.find(i=>!A.has(i));if(n===undefined||n===c)return;LV.lc=n;lvMich();LV.sig='';lvBild()}
 function lvLeute(v){const n=performance.now(),alt=LV.P,neu=new Map;for(const p of v.peers){if(p.sameTab)LV.ich=p.peer;const q=p.presence;if(p.kind=='agent'||!q||q.kk!==1)continue;const a=alt.get(p.peer)||{peer:p.peer,le:0,tz:0};a.me=!!p.sameTab;
-   if(a.q!==q){a.q=q;a.n=sauber(q.n)||'Fahrer';a.c=ganz(q.c,0,CARS.length-1,0);a.pk=ganz(q.pk,0,9999,0);a.r=typeof q.r=='string'?q.r.slice(0,8):0;a.t0=Number.isFinite(q.t0)?q.t0:9e15;a.b=q.b||0;a.h=q.h&&typeof q.h=='object'&&a.r?q.h:0;
+   if(a.q!==q){a.q=q;a.n0=sauber(q.n)||'Fahrer';a.lw=!!q.lw;a.c=ganz(q.c,0,CARS.length-1,0);a.pk=ganz(q.pk,0,9999,0);a.r=typeof q.r=='string'?q.r.slice(0,8):0;a.t0=Number.isFinite(q.t0)?q.t0:9e15;a.b=q.b||0;a.h=q.h&&typeof q.h=='object'&&a.r?q.h:0;
     if(!a.me&&Array.isArray(q.z)){if(a.z!==q.z){a.z=q.z;if(q.z[0]===G.live&&G.live){if(a.zt!==q.z[1]){a.zt=q.z[1];a.tz=n}lvStand(a)}}}else a.z=a.me?a.z:0;
     if(!a.me&&Array.isArray(q.e))lvEreignisse(a,q.e);if(!a.me&&Number.isFinite(q.u)&&a.u!==q.u){a.u=q.u;a.ut=n;if(LV.warten&&a.h)lvAbgleich(q,n)}}
    neu.set(p.peer,a)}
- LV.P=neu;lvPruef();lvBild()}
+ LV.P=neu;const z={};for(const p of[...neu.values()].sort((a,b)=>a.t0-b.t0||(a.peer<b.peer?-1:1))){const b=p.n0||'Fahrer';z[b]=(z[b]||0)+1;p.n=z[b]>1?b+' '+z[b]:b}lvPruef();lvAutoPruef();lvBild()}
 const lvRaumLeute=r=>[...LV.P.values()].filter(p=>p.r==r).sort((a,b)=>a.t0-b.t0||(a.peer<b.peer?-1:1));
 const lvWirt=r=>lvRaumLeute(r).find(p=>p.h);
 const istWirt=()=>{const w=LV.r&&lvWirt(LV.r);return!!w&&w.me};
@@ -1395,8 +1400,8 @@ function lvPruef(){if(!LV.r)return;const L=lvRaumLeute(LV.r),w=L.find(p=>p.h),ic
  if(h.s&&h.l&&h.g==G.live&&LV.warten){const n=performance.now(),T=w.me?h.l:LV.syn&&Number.isFinite(h.l)?h.l-LV.vor:n+3800;LV.warten=0;LV.t0=clamp(T,n-4000,n+6000);msgT=0;$('msg').textContent='';L_n()}}
 const L_n=()=>{L.n=0;cnt=3.8};
 const lvId=()=>{let s='';for(let i=0;i<4;i++)s+=ABC[random()*34|0];return s};
-function lvAuf_(id=lvId()){LV.r=id;LV.pk=0;LV.h={t:lvSpec(),tn:'',k:1,s:0};LV.ki=1;lvMich();lvSetz({r:id,t0:Date.now(),h:LV.h,b:null,z:null,e:null});LV.sig='';lvBild()}
-function lvRein(id){LV.r=id;LV.pk=0;LV.ohne=0;const w=lvWirt(id);LV.h=w?w.h:0;LV.g=w&&w.h.s?w.h.g:0;lvMich();lvSetz({r:id,t0:Date.now(),h:null,b:null,z:null,e:null});LV.sig='';lvBild()}
+function lvAuf_(id=lvId()){LV.r=id;LV.lc=-1;LV.pk=0;LV.h={t:lvSpec(),tn:'',k:1,s:0};LV.ki=1;lvMich();lvSetz({r:id,t0:Date.now(),h:LV.h,b:null,z:null,e:null});LV.sig='';lvBild()}
+function lvRein(id){LV.r=id;LV.lc=-1;LV.pk=0;LV.ohne=0;const w=lvWirt(id);LV.h=w?w.h:0;LV.g=w&&w.h.s?w.h.g:0;lvMich();lvSetz({r:id,t0:Date.now(),h:null,b:null,z:null,e:null});LV.sig='';lvBild()}
 function lvRaus(){LV.r=0;LV.h=0;LV.g=0;lvSetz({r:null,h:null,b:null,z:null,e:null});if(LV.p2p&&LV.raum){const r=LV.raum;LV.raum=0;LV.P.clear();r.verlassen()}LV.sig='';lvBild()}
 const lvH=o=>{const w=lvWirt(LV.r);LV.h={...(w&&w.me?w.h:LV.h),...o};if(w&&w.me)w.h=LV.h;lvSetz({h:LV.h})};
 function lvWaehle(){const t=lvSpec();lvH({t,tn:LV.q==2&&save.mk[LV.ei]?save.mk[LV.ei].n:''});lvBild()}
@@ -1486,7 +1491,7 @@ function lvZu(){if(LV.r)lvRaus();lvSetz({kk:null,n:null,c:null,d:null,pk:null});
 const neuEl=(t,k,s)=>{const e=document.createElement(t);if(k)e.className=k;if(s!==undefined)e.textContent=s;return e};
 const lvKnopf=(t,f,k='alt')=>{const b=neuEl('button',k,t);b.onclick=f;return b};
 function lvBild(){if(S!='live')return;const w=LV.r&&lvWirt(LV.r),L=LV.r?lvRaumLeute(LV.r):[],h=LV.h,wirt=istWirt(),RA=LV.r?[]:[...new Set([...LV.P.values()].filter(p=>p.h).map(p=>p.r))].map(r=>({r,w:lvWirt(r),L:lvRaumLeute(r)}));
- const sig=JSON.stringify([LV.nz,LV.nzF,LV.da,!!LV.weg,LV.r,wirt,h,w&&w.n,LV.q,L.map(p=>[p.peer,p.n,p.c,p.q.d,p.pk,!!p.h]),RA.map(a=>[a.r,a.w.n,a.L.length,a.w.h.t,a.w.h.s]),LV.P.size,ci]);if(sig==LV.sig)return;LV.sig=sig;$('lsh').hidden=!(LV.p2p&&LV.r);$('lc').style.display=$('lt0').style.display=LV.p2p&&!LV.r?'':'none';
+ const sig=JSON.stringify([LV.nz,LV.nzF,LV.da,!!LV.weg,LV.r,wirt,h,w&&w.n,LV.q,L.map(p=>[p.peer,p.n,p.c,p.lw,p.q.d,p.pk,!!p.h]),RA.map(a=>[a.r,a.w.n,a.L.length,a.w.h.t,a.w.h.s]),LV.P.size,ci]);if(sig==LV.sig)return;LV.sig=sig;$('lsh').hidden=!(LV.p2p&&LV.r);$('lc').style.display=$('lt0').style.display=LV.p2p&&!LV.r?'':'none';
  const da=!!LV.raum,g=$('lg');$('l0').style.display=LV.r?'none':'';$('l1').style.display=LV.r?'':'none';$('lh').textContent=LV.r?(wirt?'Dein Raum':'Raum von '+(w?w.n:LV.wn||'...')):'Live-Rennen';
  if(!LV.r&&LV.p2p){$('ll').replaceChildren();$('ln').parentNode.style.display='';$('li').textContent='';
   $('ls').textContent=LV.nz=='auf'?'Öffne einen Raum ...':LV.nz=='rein'?LV.nzT||'Suche Raum '+LV.nzC+' ...':LV.nzF||'Öffne einen Raum und schick deinen Freunden den Link. Oder gib den Code ein, den du bekommen hast.';
@@ -1496,16 +1501,16 @@ function lvBild(){if(S!='live')return;const w=LV.r&&lvWirt(LV.r),L=LV.r?lvRaumLe
   $('ln').parentNode.style.display=da?'':'none';$('li').textContent='';g.disabled=LV.da==1||LV.da==3;g.textContent=da?'Raum öffnen':LV.da==2?'Duell-Codes nutzen':'Verbinde ...';return}
  const T=lvStrecke(h&&h.t,h&&h.tn);$('lna').textContent=T.n;$('lni').textContent=TH[T.th].n+', '+viele(T.laps,'Runde','Runden')+'\n'+tagText(T);streckenBild($('lb'),T,0);
  for(const k of['lt','lv1','lv2','lk'])$(k).style.display=wirt?'':'none';$('lt').querySelectorAll('button').forEach((b,i)=>{b.setAttribute('aria-pressed',i==LV.q);b.disabled=i==2&&!save.mk.length});$('lk').setAttribute('aria-checked',!!(h&&h.k));
- $('lf').replaceChildren(...L.map((p,i)=>{const l=neuEl('li',p.me?'me':''),k=neuEl('canvas');k.width=190;k.height=88;const t=neuEl('span');t.append(neuEl('b','',p.n+(p.me?' (du)':'')),neuEl('s','',CARS[p.c].n+(p.h?', Gastgeber':'')+(i>=MAXF?', wartet auf einen Platz':'')));l.append(k,t,neuEl('em','',viele(p.pk,'Punkt','Punkte')));seitePic(k,look(design(p.q.d,p.c),p.c),5.9);return l}));
+ $('lf').replaceChildren(...L.map((p,i)=>{const l=neuEl('li',p.me?'me':''),k=neuEl('canvas');k.width=190;k.height=88;const t=neuEl('span');t.append(neuEl('b','',p.n+(p.me?' (du)':'')),neuEl('s','',CARS[p.c].n+(p.lw?' (Leihwagen)':'')+(p.h?', Gastgeber':'')+(i>=MAXF?', wartet auf einen Platz':'')));l.append(k,t,neuEl('em','',viele(p.pk,'Punkt','Punkte')));seitePic(k,look(design(p.q.d,p.c),p.c),5.9);return l}));
  const n=L.length,frei=MAXF-n;$('lkt').textContent=h&&h.k?frei>0?viele(min(5,frei),'Computergegner füllt','Computergegner füllen')+' die freien Plätze':'Alle Plätze sind besetzt':'Nur ihr fahrt';
- g.disabled=!wirt||n<2||!!h.s;g.textContent=h&&h.s?'Rennen läuft':wirt?n<2?'Warte auf Freunde':'Rennen starten':'Warte auf '+(w?w.n:'Gastgeber');
+ const dop=new Set(L.slice(0,MAXF).map(p=>p.c)).size<min(n,MAXF);g.disabled=!wirt||n<2||!!h.s||dop;g.textContent=h&&h.s?'Rennen läuft':wirt?n<2?'Warte auf Freunde':dop?'Autos werden verteilt ...':'Rennen starten':'Warte auf '+(w?w.n:'Gastgeber');
  $('li').textContent=(LV.p2p?'Raum-Code '+LV.r+'. ':'')+(LV.weg?'Verbindung unterbrochen. Das Spiel verbindet neu.':h&&h.s?'Beim nächsten Rennen bist du dabei.':wirt?n<2?(LV.p2p?'Tipp oben auf „Einladen“, schick den Link und komm gleich zurück ins Spiel. Solange du in WhatsApp bist, kann niemand beitreten.':'Deine Freunde sehen den Raum, sobald sie auf Live tippen.'):'':'Der Gastgeber wählt die Strecke und startet.')}
 $('lx').onclick=()=>LV.r?lvRaus():lvZu();
 $('lg').onclick=()=>{if(LV.r)lvLos();else if(LV.p2p)lvNz();else if(LV.raum)lvAuf_();else{set('duel');$('di').value='';dInfo('Füge einen Duell-Code oder einen Strecken-Code ein.')}};
 $('lt').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;LV.q=+b.dataset.i;LV.ei=clamp(LV.ei,0,max(0,save.mk.length-1));lvWaehle()};
 const lvBlatt=d=>{if(LV.q==1)LV.zs=1+floor(random()*39000)+(random()<.55?40000:0);else if(LV.q==2)LV.ei=(LV.ei+d+save.mk.length)%max(1,save.mk.length);else LV.ti=(LV.ti+d+TR.length)%TR.length;lvWaehle()};
 $('lv1').onclick=()=>lvBlatt(-1);$('lv2').onclick=()=>lvBlatt(1);$('lk').onclick=()=>{lvH({k:LV.h.k?0:1});lvBild()};
-const lvWagen=d=>{do ci=(ci+d+CARS.length)%CARS.length;while(!autoDa(ci));vi_=ci;save.c=ci;keep();lvMich()};$('la1').onclick=()=>lvWagen(-1);$('la2').onclick=()=>lvWagen(1);
+const lvWagen=d=>{const B=LV.r?lvBelegt(0):new Set;let i=lvC(),n=0;do i=(i+d+CARS.length)%CARS.length;while((!autoDa(i)||B.has(i))&&++n<CARS.length);if(!autoDa(i)||B.has(i))return;ci=i;LV.lc=-1;vi_=ci;save.c=ci;keep();lvMich();LV.sig='';lvBild()};$('la1').onclick=()=>lvWagen(-1);$('la2').onclick=()=>lvWagen(1);
 $('ln').addEventListener('input',e=>{save.nm=sauber(e.target.value)||save.nm;keep();lvMich()});$('ln').addEventListener('blur',e=>{e.target.value=save.nm});$('ln').addEventListener('keydown',e=>{if(e.key=='Enter')e.target.blur();e.stopPropagation()});
 $('lz').onclick=$('lp').onclick=lvZurRunde;$('lq').onclick=()=>{lvZurRunde();lvRaus()};
 
