@@ -12,7 +12,7 @@
 
 Bis zu sechs Fahrer pro Rennen, freie Plätze füllen Computergegner.
 
-Die Handys verbinden sich direkt miteinander. Zum Finden nutzen sie den kostenlosen Vermittlungsdienst von [PeerJS](https://peerjs.com). In manchen Mobilfunknetzen klappt die direkte Verbindung nicht, dann hilft WLAN.
+Die Handys verbinden sich direkt miteinander. Zum Finden nutzen sie den kostenlosen Vermittlungsdienst von [PeerJS](https://peerjs.com). Finden die Handys im Mobilfunk nicht direkt zueinander, leiten kostenlose Relay-Server die Daten weiter (PeerJS und Open Relay von Metered). Wichtig: Wer den Raum öffnet, muss das Spiel offen haben, während die anderen beitreten.
 
 ## Technik
 

@@ -1249,14 +1249,20 @@ const NZ={an:typeof Peer=='function',vor:'kurvenkratzer-',PL:10,opt:window.__pj|
 const nzId=(c,i)=>NZ.vor+c+'-'+i,nzWarte=ms=>new Promise(r=>setTimeout(r,ms));
 const nzFrier=o=>{if(o&&typeof o=='object'){for(const k in o)nzFrier(o[k]);Object.freeze(o)}return o};
 function nzFehler(e){const t=e&&e.type;return new Error(t=='browser-incompatible'?'Dein Browser kann keine Direktverbindung. Nimm Chrome oder Safari.':'Keine Verbindung zum Vermittlungsserver. Prüf dein Internet und versuch es nochmal.')}
+/* Server für den Fall, dass die Handys nicht direkt zueinanderfinden (Mobilfunk): sie leiten die Daten weiter.
+   PeerJS-Relay und das kostenlose Open Relay von Metered. Dessen Zugang wird aus dem öffentlich genannten Schlüssel berechnet, 24 Stunden gültig */
+let nzEis=0;
+async function nzIce(){if(nzEis&&nzEis.bis>Date.now()+3600e3)return nzEis.l;const l=[{urls:'stun:stun.l.google.com:19302'},{urls:'turn:eu-0.turn.peerjs.com:3478',username:'peerjs',credential:'peerjsp'}];
+ try{const T=new TextEncoder(),bis=Date.now()+86400e3,u=floor(bis/1000)+':kurvenkratzer',k=await crypto.subtle.importKey('raw',T.encode('openrelayprojectsecret'),{name:'HMAC',hash:'SHA-1'},false,['sign']),g=new Uint8Array(await crypto.subtle.sign('HMAC',k,T.encode(u)));
+  l.push({urls:['turn:staticauth.openrelay.metered.ca:80','turn:staticauth.openrelay.metered.ca:80?transport=tcp','turns:staticauth.openrelay.metered.ca:443?transport=tcp'],username:u,credential:btoa(String.fromCharCode(...g))});nzEis={bis,l}}catch(e){}return l}
 /* Meldet eine Kennung beim Vermittler an. Belegt: Fehler "unavailable-id" */
-function nzAnmelden(id){return new Promise((ok,nein)=>{let p,fertig=0;const t=setTimeout(()=>aus({type:'zeit'}),12000),aus=e=>{if(fertig)return;fertig=1;clearTimeout(t);try{p&&p.destroy()}catch(_){}nein(e||{})};
- try{p=new Peer(id,{debug:0,...NZ.opt})}catch(e){aus({type:'alt'});return}
+async function nzAnmelden(id){const o={debug:0,...NZ.opt};if(!o.config)o.config={iceServers:await nzIce()};return new Promise((ok,nein)=>{let p,fertig=0;const t=setTimeout(()=>aus({type:'zeit'}),12000),aus=e=>{if(fertig)return;fertig=1;clearTimeout(t);try{p&&p.destroy()}catch(_){}nein(e||{})};
+ try{p=new Peer(id,o)}catch(e){aus({type:'alt'});return}
  p.on('open',()=>{if(fertig)return;fertig=1;clearTimeout(t);ok(p)});p.on('error',aus)})}
 
 function nzRaum(code,platz,peer){
  const ich=(Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)).replace(/[^a-z0-9]/g,'').slice(0,16)||'x'+Date.now();
- const A=new Map,zurueck=new Map,versucht=new Map,nichtDa=new Set,H={p:[],c:[],e:[]};
+ const A=new Map,zurueck=new Map,versucht=new Map,nichtDa=new Set,H={p:[],c:[],e:[]},diag={};
  let mine={},frei=nzFrier({}),ms=0,zuletzt=0,voll=0,geplant=0,tot=0,verb=true,snap=Object.freeze([]),plan=0,neuVerb=0;
  const jetzt=()=>performance.now(),send=(c,m)=>{try{if(c.open)c.send(m)}catch(e){}};
  const offen=k=>{const a=A.get(k);if(a)for(const c of a.c)if(c.open)return c;return null};
@@ -1280,15 +1286,19 @@ function nzRaum(code,platz,peer){
  function nimm(k,c){let a=A.get(k);if(!a){a={c:new Set,i:'',p:0,s:-1,t:jetzt(),ut:0,o:0};A.set(k,a)}a.c.add(c);
   c.on('open',()=>{if(tot){c.close();return}const b=A.get(k);if(b!==a){c.close();return}a.t=jetzt();send(c,msg(1));status()});
   c.on('data',d=>{if(A.get(k)===a)empfang(k,d)});
-  c.on('close',()=>{a.c.delete(c);if(A.get(k)===a&&!a.c.size)weg(k,1)});c.on('error',()=>{})}
+  c.on('close',()=>{a.c.delete(c);if(A.get(k)===a&&!a.c.size)weg(k,1)});c.on('error',()=>{});
+  /* Für die Fehlersuche: Antwort bekommen (checking), gescheitert (failed), welche Wege dieses Handy hat (relay = Weiterleitung klappt) */
+  c.on('iceStateChanged',z=>{diag[z]=1});const pc=c.peerConnection;if(pc&&pc.addEventListener){pc.addEventListener('signalingstatechange',()=>{if(pc.signalingState==='stable'&&pc.remoteDescription)diag.antwort=1});pc.addEventListener('icecandidate',v=>{const q=v.candidate;if(!q)return;const t=q.type||(/ typ (\w+)/.exec(q.candidate||'')||[])[1];if(t)diag[t]=1})}}
  function verbinde(j){if(tot||j===platz||offen(j))return;const n=jetzt();if(versucht.get(j)>n-4000)return;versucht.set(j,n);let c;try{c=peer.connect(nzId(code,j),{serialization:'json',reliable:false})}catch(e){return}if(c)nimm(j,c)}
  peer.on('connection',c=>{const m=/^kurvenkratzer-([0-9A-Z]{4})-(\d)$/.exec(c.peer||'');if(tot||!m||m[1]!==code||+m[2]===platz){try{c.close()}catch(e){}return}nichtDa.delete(+m[2]);nimm(+m[2],c)});
  peer.on('error',e=>{if(e&&e.type=='peer-unavailable'){const m=/kurvenkratzer-[0-9A-Z]{4}-(\d)/.exec(e.message||'');if(m){const j=+m[1];nichtDa.add(j);const a=A.get(j);if(a&&!offen(j)){for(const c of a.c)try{c.close()}catch(_){}if(!a.p)A.delete(j)}}}});
  peer.on('disconnected',()=>{neuVerb=jetzt()});
+ /* Zurück aus WhatsApp: sofort wieder beim Vermittler melden */
+ const wach=()=>{if(!document.hidden&&!tot&&peer.disconnected&&!peer.destroyed){neuVerb=jetzt();try{peer.reconnect()}catch(e){}}};document.addEventListener('visibilitychange',wach);
  peer.on('close',()=>{if(tot)return;tot=1;clearInterval(uhr);for(const f of H.e)try{f({code:'not_granted',message:'Verbindung beendet'})}catch(e){}});
  const uhr=setInterval(()=>{if(tot)return;const n=jetzt();
   if(n-zuletzt>950){zuletzt=n;const p=n-voll>3000;if(p)voll=n;allen(msg(p))}
-  for(const[k,a]of A){if(offen(k)){if(a.p&&n-a.t>7000)weg(k,1)}else if(n-a.t>10000)weg(k,1)}
+  for(const[k,a]of A){if(offen(k)){if(a.p&&n-a.t>7000)weg(k,1)}else if(n-a.t>20000)weg(k,1)}
   for(const[k,t]of zurueck)if(n>t)zurueck.delete(k);else verbinde(k);
   if(peer.disconnected&&!peer.destroyed&&n-neuVerb>4000){neuVerb=n;try{peer.reconnect()}catch(e){}}
   status()},1000);
@@ -1301,17 +1311,20 @@ function nzRaum(code,platz,peer){
   onPeers(f,e){H.p.push(f);if(e)H.e.push(e);melde();return()=>{}},
   onConnection(f,e){H.c.push(f);if(e)H.e.push(e);setTimeout(()=>f(verb),0);return()=>{}},
   connected:()=>verb,
-  verlassen(){if(tot)return;allen({k:'x'});tot=1;clearInterval(uhr);removeEventListener('pagehide',raus);setTimeout(()=>{try{peer.destroy()}catch(e){}},200)},
-  suchen(){for(let j=0;j<NZ.PL;j++)verbinde(j)},
-  info:()=>({offen:[...A.keys()].filter(offen),nichtDa:[...nichtDa]})})}
+  verlassen(){if(tot)return;allen({k:'x'});tot=1;clearInterval(uhr);removeEventListener('pagehide',raus);document.removeEventListener('visibilitychange',wach);setTimeout(()=>{try{peer.destroy()}catch(e){}},200)},
+  suchen(){for(let j=0;j<NZ.PL;j++)if(!nichtDa.has(j)||!versucht.has(j))verbinde(j)},
+  info:()=>({offen:[...A.keys()].filter(offen),nichtDa:[...nichtDa],diag:{...diag}})})}
 
 /* Neuen Raum öffnen: freier Code, Platz 0 */
 async function nzOeffnen(){for(let n=0;n<6;n++){const code=lvId();try{return nzRaum(code,0,await nzAnmelden(nzId(code,0)))}catch(e){if(e.type!=='unavailable-id')throw nzFehler(e)}}throw new Error('Kein freier Raum-Code gefunden. Versuch es nochmal.')}
-/* Einem Raum beitreten: freien Platz nehmen, alle anderen Plätze anrufen */
-async function nzBeitreten(code){let r=0;for(let i=0;i<NZ.PL&&!r;i++){try{r=nzRaum(code,i,await nzAnmelden(nzId(code,i)))}catch(e){if(e.type!=='unavailable-id')throw nzFehler(e)}}
- if(!r)throw new Error('Der Raum ist voll.');r.suchen();const ende=performance.now()+10000;
- while(performance.now()<ende){await nzWarte(150);const f=r.info();if(f.offen.length&&r.peers().length>1)return r;if(f.nichtDa.length>=NZ.PL-1)break}
- const f=r.info();r.verlassen();throw new Error(f.nichtDa.length>=NZ.PL-1?'Einen Raum '+code+' gibt es gerade nicht. Prüf den Code.':'Den Raum gibt es, aber die Verbindung klappt nicht. Versuch es im WLAN.')}
+/* Einem Raum beitreten: freien Platz nehmen, alle anderen Plätze anrufen. Wartet bis zu 45 Sekunden,
+   falls der Gastgeber gerade in einer anderen App ist, und fragt alle 4 Sekunden nach */
+async function nzBeitreten(code,melde=()=>1){let r=0;for(let i=0;i<NZ.PL&&!r;i++){try{r=nzRaum(code,i,await nzAnmelden(nzId(code,i)))}catch(e){if(e.type!=='unavailable-id')throw nzFehler(e)}}
+ if(!r)throw new Error('Der Raum ist voll.');r.suchen();const t0=performance.now();let f;
+ while(performance.now()-t0<45000){await nzWarte(250);f=r.info();if(f.offen.length&&r.peers().length>1)return r;if(f.nichtDa.length>=NZ.PL-1)break;
+  const s=(performance.now()-t0)/1000;if(melde(s,f.diag)===false){r.verlassen();throw new Error('')}if(s>3)r.suchen()}
+ f=r.info();r.verlassen();const d=f.diag;
+ throw new Error(f.nichtDa.length>=NZ.PL-1?'Einen Raum '+code+' gibt es gerade nicht. Prüf den Code.':!d.antwort&&!d.checking&&!d.connected?'Der Gastgeber antwortet nicht. Er muss Kurvenkratzer gerade offen haben, nicht WhatsApp. (Fehler S'+(d.relay?'r':'')+')':'Der Gastgeber antwortet, aber eure Netze lassen keine Verbindung zu. (Fehler N'+(d.relay?'r':'')+(d.srflx?'s':'')+')')}
 /* ---------- Live-Rennen ----------
    Jedes Handy rechnet nur sein eigenes Auto und schickt dessen Stand etwa 15 Mal pro Sekunde an alle im Raum.
    Computergegner rechnet der Erste in der Startaufstellung, der noch da ist. Was ein Auto trifft, entscheidet das Handy, dem es gehört.
@@ -1340,7 +1353,7 @@ async function lvVerbinden(){if(NZ.an){LV.p2p=1;LV.da=4;lvBild();return}if(LV.ra
 /* Web-Fassung: Raum öffnen (ohne Code) oder mit Code beitreten */
 function lvVerbunden(r){LV.raum=r;LV.da=4;LV.weg=0;r.onPeers(lvLeute,()=>{LV.nzF='Die Verbindung zum Raum ist abgerissen.';lvEnde0()});r.onConnection(v=>{LV.weg=v?0:performance.now();LV.gesagt=0;lvBild()},()=>{});lvMich()}
 async function lvNz(code){if(LV.nz||LV.r)return;LV.nz=code?'rein':'auf';LV.nzC=code||'';LV.nzF='';LV.sig='';lvBild();
- try{const r=code?await nzBeitreten(code):await nzOeffnen();LV.nz=0;if(S!='live'){r.verlassen();return}lvVerbunden(r);if(code)lvRein(r.code);else lvAuf_(r.code)}catch(e){LV.nzF=e&&e.message||'Das hat nicht geklappt.'}LV.nz=0;LV.sig='';lvBild()}
+ try{const r=code?await nzBeitreten(code,(t,d)=>{if(S!='live')return false;const n=t>8&&!d.antwort?'Warte auf den Gastgeber. Er muss Kurvenkratzer gerade offen haben.':t>4?'Verbinde mit Raum '+code+' ...':'';if(n!=LV.nzT){LV.nzT=n;LV.sig='';lvBild()}}):await nzOeffnen();LV.nz=0;if(S!='live'){r.verlassen();return}lvVerbunden(r);if(code)lvRein(r.code);else lvAuf_(r.code)}catch(e){LV.nzF=e&&e.message!==undefined?e.message:'Das hat nicht geklappt.'}LV.nz=0;LV.nzT='';LV.sig='';lvBild()}
 /* Verbindung ist endgültig vorbei */
 function lvEnde0(){LV.raum=0;LV.da=2;LV.P.clear();LV.r=0;LV.h=0;if(S=='live')lvBild();else if(G.live&&S=='race')say('Verbindung weg',2,1,'Du fährst allein weiter')}
 const lvMich=()=>lvSetz({kk:1,n:save.nm,c:ci,d:DF.map(k=>save.d[ci][k]),pk:LV.pk});
@@ -1458,7 +1471,7 @@ function lvBild(){if(S!='live')return;const w=LV.r&&lvWirt(LV.r),L=LV.r?lvRaumLe
  const sig=JSON.stringify([LV.nz,LV.nzF,LV.da,!!LV.weg,LV.r,wirt,h,w&&w.n,LV.q,L.map(p=>[p.peer,p.n,p.c,p.q.d,p.pk,!!p.h]),RA.map(a=>[a.r,a.w.n,a.L.length,a.w.h.t,a.w.h.s]),LV.P.size,ci]);if(sig==LV.sig)return;LV.sig=sig;$('lsh').hidden=!(LV.p2p&&LV.r);$('lc').style.display=LV.p2p&&!LV.r?'':'none';
  const da=!!LV.raum,g=$('lg');$('l0').style.display=LV.r?'none':'';$('l1').style.display=LV.r?'':'none';$('lh').textContent=LV.r?(wirt?'Dein Raum':'Raum von '+(w?w.n:LV.wn||'...')):'Live-Rennen';
  if(!LV.r&&LV.p2p){$('ll').replaceChildren();$('ln').parentNode.style.display='';$('li').textContent='';
-  $('ls').textContent=LV.nz=='auf'?'Öffne einen Raum ...':LV.nz=='rein'?'Suche Raum '+LV.nzC+' ...':LV.nzF||'Öffne einen Raum und schick deinen Freunden den Link. Oder gib den Code ein, den du bekommen hast.';
+  $('ls').textContent=LV.nz=='auf'?'Öffne einen Raum ...':LV.nz=='rein'?LV.nzT||'Suche Raum '+LV.nzC+' ...':LV.nzF||'Öffne einen Raum und schick deinen Freunden den Link. Oder gib den Code ein, den du bekommen hast.';
   g.disabled=!!LV.nz;g.textContent=LV.nz=='auf'?'Öffne ...':'Raum öffnen';$('lcb').disabled=!!LV.nz||$('lci').value.length<4;return}
  if(!LV.r){const fremd=[...LV.P.values()].filter(p=>!p.me).length;$('ls').textContent=LV.da==1?'Verbinde ...':LV.da==3?'Die Verbindung dauert länger als sonst. Ich versuche es weiter.':!da?window.claude?'Hier klappt die Live-Verbindung nicht. Live fahren können nur Spieler, die bei Claude angemeldet sind und die du zu diesem Spiel eingeladen hast. Ein öffentlicher Link reicht nicht.':'Live-Rennen gibt es nur im Spiel auf Claude, nicht in dieser Datei. Mit Duell-Codes könnt ihr trotzdem gegeneinander fahren.':RA.length?'Tipp auf einen Raum und fahr mit.':fremd?viele(fremd,'Freund ist','Freunde sind')+' gerade hier. Öffne einen Raum, dann können alle mitfahren.':'Gerade ist noch niemand hier. Öffne einen Raum. Sobald deine Freunde auf Live tippen, sehen sie ihn.\n\nFreunde einladen: Öffne das Spiel im Browser auf claude.ai, tippe oben auf Teilen und trag ihre E-Mail-Adresse ein. Jeder braucht ein Claude-Konto.';
   $('ll').replaceChildren(...RA.map(a=>{const b=neuEl('button','lr_'),voll=a.L.length>=MAXF,t=neuEl('span'),T=lvStrecke(a.w.h.t,a.w.h.tn);t.append(neuEl('b','','Raum von '+a.w.n),neuEl('s','',T.n+', '+viele(a.L.length,'Fahrer','Fahrer')+(a.w.h.s?', Rennen läuft':'')));b.append(t,neuEl('em','',voll?'Voll':'Mitfahren'));b.disabled=voll;b.onclick=()=>lvRein(a.r);return b}));
@@ -1468,7 +1481,7 @@ function lvBild(){if(S!='live')return;const w=LV.r&&lvWirt(LV.r),L=LV.r?lvRaumLe
  $('lf').replaceChildren(...L.map((p,i)=>{const l=neuEl('li',p.me?'me':''),k=neuEl('canvas');k.width=190;k.height=88;const t=neuEl('span');t.append(neuEl('b','',p.n+(p.me?' (du)':'')),neuEl('s','',CARS[p.c].n+(p.h?', Gastgeber':'')+(i>=MAXF?', wartet auf einen Platz':'')));l.append(k,t,neuEl('em','',viele(p.pk,'Punkt','Punkte')));seitePic(k,look(design(p.q.d,p.c),p.c),5.9);return l}));
  const n=L.length,frei=MAXF-n;$('lkt').textContent=h&&h.k?frei>0?viele(min(5,frei),'Computergegner füllt','Computergegner füllen')+' die freien Plätze':'Alle Plätze sind besetzt':'Nur ihr fahrt';
  g.disabled=!wirt||n<2||!!h.s;g.textContent=h&&h.s?'Rennen läuft':wirt?n<2?'Warte auf Freunde':'Rennen starten':'Warte auf '+(w?w.n:'Gastgeber');
- $('li').textContent=(LV.p2p?'Raum-Code '+LV.r+'. ':'')+(LV.weg?'Verbindung unterbrochen. Das Spiel verbindet neu.':h&&h.s?'Beim nächsten Rennen bist du dabei.':wirt?n<2?(LV.p2p?'Tipp oben auf „Einladen“ und schick den Link.':'Deine Freunde sehen den Raum, sobald sie auf Live tippen.'):'':'Der Gastgeber wählt die Strecke und startet.')}
+ $('li').textContent=(LV.p2p?'Raum-Code '+LV.r+'. ':'')+(LV.weg?'Verbindung unterbrochen. Das Spiel verbindet neu.':h&&h.s?'Beim nächsten Rennen bist du dabei.':wirt?n<2?(LV.p2p?'Tipp oben auf „Einladen“, schick den Link und komm gleich zurück ins Spiel. Solange du in WhatsApp bist, kann niemand beitreten.':'Deine Freunde sehen den Raum, sobald sie auf Live tippen.'):'':'Der Gastgeber wählt die Strecke und startet.')}
 $('lx').onclick=()=>LV.r?lvRaus():lvZu();
 $('lg').onclick=()=>{if(LV.r)lvLos();else if(LV.p2p)lvNz();else if(LV.raum)lvAuf_();else{set('duel');$('di').value='';dInfo('Füge einen Duell-Code oder einen Strecken-Code ein.')}};
 $('lt').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;LV.q=+b.dataset.i;LV.ei=clamp(LV.ei,0,max(0,save.mk.length-1));lvWaehle()};
