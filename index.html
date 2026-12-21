@@ -111,6 +111,7 @@ body:not([data-s=menu]) .tei{display:none}.tei{flex:none}.tei button{width:40px;
 <section class="s end"><div class="box"><header><h2 id="eh"></h2><p id="es"></p></header><div class="in2"><div class="um"><canvas id="uc" width="236" height="110"></canvas><p id="ut"></p></div><ol id="el"></ol><button class="go nl" id="nx"></button><button class="go nlv" id="lz">Zurück in den Raum</button><div class="two"><button class="alt rt" id="cl">Dein Clip</button><button class="alt rt nl" id="ch">Herausfordern</button><button class="alt nlv" id="lq">Raum verlassen</button></div><div class="two"><button class="alt nl" id="ag">Nochmal</button><button class="alt nl" id="mm">Zum Menü</button></div></div></div></section>
 <section class="s opt"><div class="box"><header><h2>Einstellungen</h2></header><div class="in2"><div class="reg"><label>Musik<input type="range" id="mv" min="0" max="100" aria-label="Lautstärke Musik"></label><label>Geräusche<input type="range" id="ev" min="0" max="100" aria-label="Lautstärke Geräusche"></label></div>
  <div><button class="sch" id="vi" role="switch"><span><b>Vibration</b><s id="vh"></s></span><i></i></button><button class="sch" id="ef" role="switch"><span><b>Weniger Effekte</b><s>Kein Flackern, Wackeln und Blitzen</s></span><i></i></button></div>
+ <h3>Gegner</h3><div class="seg kgw" id="kg" role="group" aria-label="Stärke der Gegner"><button data-i="0">Normal</button><button data-i="1">Stark</button><button data-i="2">Profi</button></div><p class="kgt" id="kgt"></p>
  <h3>Musik im Rennen</h3><div class="lied" id="so"></div><button class="go" id="oz">Fertig</button></div></div></section>
 <section class="s duel"><div class="box"><header><h2>Duell</h2><p>Schlag eine Zeit oder fahr eine geteilte Strecke</p></header><div class="in2"><input id="di" maxlength="400" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Duell-Code oder Strecken-Code" placeholder="CODE"><p id="dt" aria-live="polite"></p><button class="go" id="dg">Los geht's</button><button class="alt" id="dz">Zurück</button></div></div></section>
 
@@ -131,7 +132,7 @@ body:not([data-s=menu]) .tei{display:none}.tei{flex:none}.tei button{width:40px;
 #ls{white-space:pre-line;margin:14px 0;font-size:18px;color:var(--gr)}#ll{display:grid;gap:8px}.lr_{display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;min-height:64px;padding:8px 0 8px 14px;background:var(--fl);gap:10px}.lr_ b{display:block;font:italic 800 23px/1.1 "Barlow Condensed",sans-serif}.lr_ s{font-size:16px;color:var(--gr)}.lr_ em{font-style:italic;font-weight:800;font-size:19px;background:var(--yel);min-height:48px;display:grid;place-items:center;padding:0 16px;margin-right:8px}.lr_:disabled em{background:#cfc8d2}
 .live .kar{margin:0}.live .kt p{white-space:pre-line}.live .seg{grid-template-columns:repeat(3,1fr)}.live .seg button:disabled{color:#8a8290}.live .sch{border:0;margin-top:4px}.lfk{display:flex;align-items:center;gap:8px;margin-top:8px}.lfk h3{flex:1;margin:0}.lfk span{font-size:16px;color:var(--gr)}.lfk button{width:48px;height:44px;background:var(--fl);display:grid;place-items:center}
 #lf{display:grid;gap:4px;margin-top:8px}#lf li{display:grid;grid-template-columns:96px 1fr auto;align-items:center;gap:10px;padding:4px 10px 4px 4px;background:var(--fl)}#lf li.me{background:var(--yel)}#lf canvas{width:95px;height:44px}#lf b{display:block;font-size:20px;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#lf s{font-size:15px;min-height:0;color:var(--gr)}#lf em{font-style:normal;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
-.lco{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:14px}.lco input{text-transform:uppercase;letter-spacing:.12em}.lco button{min-height:50px;padding:0 18px;font-weight:700;font-size:19px}.lco button:disabled{color:#8a8290}.ltt{background:none;color:var(--ink);text-decoration:underline;font-size:17px;min-height:44px;padding:0}.ltt:disabled{color:var(--gr)}#ltr{white-space:pre-line;font-size:17px;margin:2px 0 0}.lsh{background:#1d182040;color:#fff;min-height:44px;padding:0 12px;font-weight:700;font-size:17px}.lsh[hidden]{display:none}.live .lei button{background:#1d182040;min-height:44px;padding:0 12px;font-weight:700;font-size:17px}
+.lco{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:14px}.lco input{text-transform:uppercase;letter-spacing:.12em}.lco button{min-height:50px;padding:0 18px;font-weight:700;font-size:19px}.lco button:disabled{color:#8a8290}.ltt{background:none;color:var(--ink);text-decoration:underline;font-size:17px;min-height:44px;padding:0}.ltt:disabled{color:var(--gr)}#ltr{white-space:pre-line;font-size:17px;margin:2px 0 0}.lsh{background:#1d182040;color:#fff;min-height:44px;padding:0 12px;font-weight:700;font-size:17px}.lsh[hidden]{display:none}.kgw{grid-template-columns:repeat(3,1fr)!important}.kgt{font-size:16px;color:var(--gr);margin:6px 0 4px;min-height:2.6em}.live .lei button{background:#1d182040;min-height:44px;padding:0 12px;font-weight:700;font-size:17px}
 .bau canvas{flex:1;width:100%;min-height:0;touch-action:none;display:block}.bau .un{padding:6px 12px var(--un);flex:none;width:100%;max-width:560px;margin:0 auto;display:grid;gap:7px}.bau .un>p{font-weight:700;min-height:22px;text-align:center}
 .chi{display:flex;gap:6px;overflow-x:auto;touch-action:pan-x;scrollbar-width:none}.chi::-webkit-scrollbar{display:none}.chi button{flex:1 0 auto;min-height:40px;padding:0 12px;background:var(--fl);font-weight:700;font-size:16px;white-space:nowrap}.chi [aria-pressed=true]{background:var(--ink);color:#fff}
 .bau input{min-height:44px;font-size:22px;text-align:left;padding:0 10px;flex:1}.bau .go{font-size:22px;min-height:52px;flex:1.4}.kopf .kl{font-weight:700;font-size:17px;min-height:44px;padding:0 10px;background:#1d182040}
@@ -529,8 +530,10 @@ const WA=[0,{n:'Rakete',c:'#d9281c'},{n:'Magnet',c:'#2463c9'},{n:'Ölfass',c:'#4
 const DUR=[18,18,18,18,12],FCD=[16,16,16,16,24],WCD=6;
 function bau(c){const b=i=>c.tl>>i&1;c.fv=(b(0)?1.03:1)*(b(1)?1.04:1)*(b(4)?1.02:1);c.ft=b(2)?1.05:1;c.fg=(b(0)?.2:0)+(b(3)?.7:0);c.fa=b(4)?1.25:1;c.fh=1+(b(2)?.9:0)+(b(3)?.6:0);c.fp=b(1)?.16:0}
 function mk(x){return Object.assign({x:0,y:0,a:0,vx:0,vy:0,st:0,idx:0,prog:0,along:0,lat:0,t:0,boost:0,sl:0,oil:0,off:0,stuck:0,wrong:0,fin:0,ln:0,lt:0,vf:0,vl:0,z:0,vz:0,fall:0,trick:0,luft:0,tl:0,fv:1,ft:1,fg:0,fa:1,fh:1,fp:0,pop:0,tm:[0,0,0,0,0],w:0,wc:0,wt:0,sd:0,slow:0,spin:0,imm:0,mag:0,mt:0,pull:0,tow:0,blind:0,ro:0,rc:'#b4bac4',rf:0,ne:0,p:0,nr:1,ma:1,fo:.52,wu:-1,wj:0,fern:0,peer:0,N:0,weg:0},x)}
+/* Stärke der Computergegner: Tempo, Aufholen, wie oft sie dich angreifen, wie gierig sie Kisten und Teile holen, ob sie dich blocken */
+const KG=[{sk:1,ab:-.06,auf:.07,ag:1,st:8,wp:.6,fp:.42,blk:0},{sk:1.035,ab:-.035,auf:.1,ag:.65,st:5,wp:.82,fp:.62,blk:.45},{sk:1.065,ab:-.02,auf:.13,ag:.45,st:3.5,wp:.95,fp:.8,blk:.7}],kg=()=>KG[save.kg]||KG[1];
 function race(T,ci,player,LI){const w=W0,cars=[];
- if(LI)LI.forEach(e=>cars.push(mk(e)));else{RIV.forEach((r,i)=>cars.push(mk({name:r[0],c:r[1],s:r[2],nr:r[3],sh:r[4],p:r[5],vm:42,ac:16,tu:2.4,gr:4.8,sk:T.sk[0]+(T.sk[1]-T.sk[0])*(4-i)/4,ln:[-3.4,3.2,-1.2,2,-2.4][i],t:random()*.5,...r[6]})));
+ if(LI)LI.forEach(e=>cars.push(mk(e)));else{RIV.forEach((r,i)=>cars.push(mk({name:r[0],c:r[1],s:r[2],nr:r[3],sh:r[4],p:r[5],vm:42,ac:16,tu:2.4,gr:4.8,sk:(T.sk[0]+(T.sk[1]-T.sk[0])*(4-i)/4)*kg().sk,ln:[-3.4,3.2,-1.2,2,-2.4][i],t:random()*.5,...r[6]})));
  const c=CARS[ci];cars.push(mk({name:player?'Du':'Gast',...look(save.d[ci],ci),vm:c.vm,ac:c.ac,tu:c.tu,gr:c.gr,ma:c.ma,fo:c.fo,me:player,sk:.93,ln:3}))}
  cars.forEach((c,i)=>{const b=3+i*2,j=(w.N-b)%w.N,p=w.p[j],a=w.a[j],l=i%2?3.2:-3.2;c.idx=j;c.prog=-b;c.a=a;c.x=p[0]-sin(a)*l;c.y=p[1]+cos(a)*l;c.lat=l});
  cars.forEach((c,i)=>c.id=i);w.fe.forEach(f=>f.cd=0);w.bx.forEach(f=>f.cd=0);
@@ -545,9 +548,11 @@ const spruch=(c,L)=>{if(c.me||c.peer||G.time-G.szt<3.5||G.time<3)return;G.szt=G.
 /* ---------- Gegner: suchen sich Felder und Kisten aus ---------- */
 function pilot(c){const w=W0,N=w.N,v=c.vf,la=max(0,round((6+v*.34)/w.d)),j=(c.idx+la)%N,k=w.k[(c.idx+la+4)%N];
  let want=c.ln*.55+clamp(k*130,-3.6,3.6),fest=0;
- if(!c.me)for(const[art,L]of[[0,w.fe],[1,w.bx]]){for(let i=0;i<L.length;i+=art?3:1){const f=L[i],g=(f.i-c.idx+N)%N;if(g>24||g<1)continue;const id=art*50+i;if(c.wu!=id){c.wu=id;c.wj=art?(!c.w&&c.wc<=0&&random()<.6?1+floor(random()*3):0):!(c.tl>>f.n&1)&&f.cd<=0&&(f.n<4||c.prog>=N)&&random()<.42?1:0}
+ if(!c.me)for(const[art,L]of[[0,w.fe],[1,w.bx]]){for(let i=0;i<L.length;i+=art?3:1){const f=L[i],g=(f.i-c.idx+N)%N;if(g>24||g<1)continue;const id=art*50+i;if(c.wu!=id){c.wu=id;c.wj=art?(!c.w&&c.wc<=0&&random()<kg().wp?1+floor(random()*3):0):!(c.tl>>f.n&1)&&f.cd<=0&&(f.n<4||c.prog>=N)&&random()<kg().fp?1:0}
    if(c.wj&&(art||f.cd<=0)){want=art?L[i+c.wj-1].l:f.l*.92;fest=1}}}
  for(const o of G.cars)if(o!==c){const g=dist(o)-dist(c);if(g>0&&g<(fest?8:13)&&abs(o.lat-c.lat)<2.8&&o.vf<c.vf+3){want=o.lat>0?o.lat-4:o.lat+4;break}}
+ /* Blocken: Ist der Spieler knapp dahinter, zieht der Gegner auf seine Linie */
+ const bl=kg().blk,m=G.me;if(bl&&!c.me&&!fest&&m&&m.me&&!m.fin&&!c.fin){const g=dist(c)-dist(m);if(g>2.5&&g<15&&abs(m.lat-c.lat)<4.5)want+=(m.lat-want)*bl}
  if(c.blind>0)want=sin(G.time*3+c.ln)*6;
  c.lt+=(clamp(want,-6,6)-c.lt)*.05;
  const p=w.p[j],a=w.a[j],tx=p[0]-sin(a)*c.lt,ty=p[1]+cos(a)*c.lt,e=wrap(atan2(ty-c.y,tx-c.x)-c.a);
@@ -615,9 +620,9 @@ function feuer(c){if(!c.w||c.fin||c.slow>0||c.fall>0)return 0;const w=c.w,Z=[];
 function schutz(z,by){if(z.sd<=0)return 0;z.sd=0;z.imm=.8;fx.abwehr(z,by);if(G.live)lvMeld(3,z.id,by.id);return 1}
 function treffer(z,by,art){if(z.fern){fx.knall(z.x,z.y,.6);return}if(z.fin||z.imm>0||z.z>1.5||schutz(z,by))return;z.imm=4;z.slow=art=='oil'?.7:1.6;z.spin=.9;const k=art=='oil'?.6:.38;z.vx*=k;z.vy*=k;if(art=='oil')z.oil=.8;z.boost=0;if(by.me&&by!==z)G.tref++;fx.bumm(z,by,art);if(G.live)lvMeld(2,z.id,by.id,art=='oil'?3:1)}
 function ki(c,dt){if(!c.w||c.fin)return;c.wt-=dt;if(c.wt>0)return;let ok=1;const w=c.w;
- if(w==1||w==2||w==5||w==6){const z=vorn(c,w==1?80:60);ok=z&&!(z.imm>0);if(ok&&(z.me||z.peer)){if(G.time-G.ziel<G.T.ag||G.time<8)ok=0;else G.ziel=G.time}}
+ if(w==1||w==2||w==5||w==6){const z=vorn(c,w==1?80:60);ok=z&&!(z.imm>0);if(ok&&(z.me||z.peer)){if(G.time-G.ziel<G.T.ag*kg().ag||G.time<kg().st)ok=0;else G.ziel=G.time}}
  else if(w==3)ok=G.cars.some(o=>{const g=dist(c)-dist(o);return g>4&&g<28});
- else if(w==7){ok=G.cars.some(o=>o!==c&&hypot(o.x-c.x,o.y-c.y)<9);if(ok&&hypot(G.me.x-c.x,G.me.y-c.y)<15&&G.me.me){if(G.time-G.ziel<G.T.ag*.6)ok=0;else G.ziel=G.time}}
+ else if(w==7){ok=G.cars.some(o=>o!==c&&hypot(o.x-c.x,o.y-c.y)<9);if(ok&&hypot(G.me.x-c.x,G.me.y-c.y)<15&&G.me.me){if(G.time-G.ziel<G.T.ag*kg().ag*.6)ok=0;else G.ziel=G.time}}
  else ok=G.rk.some(r=>r.z===c)||random()<.01;
  if(ok)feuer(c);else c.wt=.25}
 /* Knapp am Querverkehr vorbei lädt den Turbo */
@@ -640,7 +645,7 @@ function vorfahrt(c){const w=W0,N=w.N;for(const k of w.kr)for(const[e,f]of[[k.i,
 function step(dt,inp){
  G.time+=dt;const me=G.me,n=G.cars,bz=G.live?lvMitte():0;G.quer=W0.kr.length&&me.me&&!me.fin?vorfahrt(me):0;
  for(const c of n){
-  c.k=c.me?1:c.sk;if(!c.me||c.fin)c.k*=1+clamp(((G.live?bz:dist(me))-dist(c))/800,-.06,.07)*(me.me?1:0);
+  c.k=c.me?1:c.sk;if(!c.me||c.fin)c.k*=1+clamp(((G.live?bz:dist(me))-dist(c))/800,kg().ab,kg().auf)*(me.me?1:0);
   let sog=0;if(c.vf>20&&c.z<=0)for(const o of n)if(o!==c){const g=dist(o)-dist(c);if(g>4&&g<20&&abs(o.lat-c.lat)<2)sog=1}c.sl=clamp(c.sl+(sog?1.5:-2)*dt,0,1);
   if(c.fern){fahrFern(c,dt);continue}if(!c.me&&W0.kr.length&&vorfahrt(c))c.k*=.74;if(c.me&&!c.fin&&!c.dnf)drive(c,inp.s,inp.b,dt);else drive(c,pilot(c),0,dt)}
  waffen(dt);
@@ -980,7 +985,7 @@ const mus={b:{},s:{},g:{},los:0,w:[],an:0,
 /* Browser erlauben Ton erst nach der ersten Berührung */
 for(const n of['touchend','click','keydown'])addEventListener(n,()=>{if(!mus.los){snd.init();mus.init()}});
 /* ---------- Spielstand und Ablauf ---------- */
-let S='menu',K=0,ti=0,ci=0,mt=0,zs=1,ei=0,cnt=0,endT=0,msgT=0,zur_='menu',save={b:{},o:1,c:0,coins:200,own:{c:[],p:[],f:[],n:0,a:[],t:[]},sl:{},d:[],mk:[],mv:.8,ev:.85,vi:1,ef:0,so:-1,tb:'',z:0,nr:1,tv:3};
+let S='menu',K=0,ti=0,ci=0,mt=0,zs=1,ei=0,cnt=0,endT=0,msgT=0,zur_='menu',save={b:{},o:1,c:0,coins:200,own:{c:[],p:[],f:[],n:0,a:[],t:[]},sl:{},d:[],mk:[],mv:.8,ev:.85,vi:1,ef:0,so:-1,tb:'',z:0,nr:1,tv:3,kg:1};
 try{const r=JSON.parse(localStorage.getItem('kurvenkratzer')||'{}');if(r.m===0&&r.mv===undefined)r.mv=r.ev=0;if(r.o>1&&!(r.tv>1))r.o=TR.findIndex(t=>t.n==['Seeblick','Wüstenpass','Nachtring','Eistal','Hafenstadt','Dschungel','Vulkan'][min(6,r.o-1)])+1;if(r.d&&!(r.tv>2))r.d=r.d.map((d,i)=>{const o=[[0,0,3,1],[1,1,4,8],[2,0,3,22],[9,3,3,3],[12,1,3,44],[7,1,3,27],[6,6,4,88],[3,0,2,50],[10,1,4,13],[0,2,3,5]][i];return d&&o&&d.k===undefined&&[d.l,d.p,d.q,d.z].join()==o.join()&&!d.f&&d.r==5&&d.n==-1?{}:d});r.tv=3;save={...save,...r,own:{...save.own,...(r.own||{})}}}catch(e){}
 save.o=max(2,save.o|0);save.d=STD.map((d,i)=>({...d,...(save.d[i]||{})}));save.mk=Array.isArray(save.mk)?save.mk:[];
 const keep=()=>{try{const k=Object.keys(save.b).filter(k=>/^[ZM]/.test(k)&&!TR.some(t=>t.n==k));for(const z of k.slice(0,max(0,k.length-60)))delete save.b[z];localStorage.setItem('kurvenkratzer',JSON.stringify(save))}catch(e){}};
@@ -1188,9 +1193,10 @@ $('gx').onclick=()=>{if(gzur=='shop'){set('shop');shop()}else raus()};$('ga').on
 
 /* ---------- Einstellungen ---------- */
 function optAuf(){zur_=S=='pause'?'pause':'menu';mus.probe=0;set('opt');opt()}
-function opt(){$('mv').value=round(save.mv*100);$('ev').value=round(save.ev*100);for(const[k,v]of[['vi',save.vi],['ef',save.ef]])$(k).setAttribute('aria-checked',!!v);$('vh').textContent=navigator.vibrate?'Bei Treffern, Sprüngen und Remplern':'Dein Browser kann nicht vibrieren, die App schon';
+function opt(){$('kg').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i==save.kg));$('kgt').textContent=['So wie bisher.','Schneller, holen schneller auf, greifen öfter an und blocken dich.','Kaum Fehler, ständig Angriffe, blocken hart. Nur für Könner.'][save.kg]||'';$('mv').value=round(save.mv*100);$('ev').value=round(save.ev*100);for(const[k,v]of[['vi',save.vi],['ef',save.ef]])$(k).setAttribute('aria-checked',!!v);$('vh').textContent=navigator.vibrate?'Bei Treffern, Sprüngen und Remplern':'Dein Browser kann nicht vibrieren, die App schon';
  $('so').innerHTML=[['Passend zur Strecke','wechselt mit der Landschaft'],...LIED.map(l=>[l[0],l[2]])].map((l,i)=>`<button data-i="${i-1}" aria-pressed="${i-1==save.so}"><b>${l[0]}</b><s>${l[1]}</s></button>`).join('')}
 for(const[k,f]of[['mv','mv'],['ev','ev']])$(k).addEventListener('input',e=>{save[f]=+e.target.value/100;snd.laut();keep();if(k=='ev'&&random()<.25)snd.be(660,.08,.2)});
+$('kg').onclick=e=>{const b=e.target.closest('button');if(!b)return;save.kg=+b.dataset.i;keep();opt()};
 $('vi').onclick=()=>{save.vi=save.vi?0:1;keep();opt();rumms(60)};$('ef').onclick=()=>{save.ef=save.ef?0:1;keep();opt()};
 $('so').onclick=e=>{const b=e.target.closest('button');if(!b)return;save.so=+b.dataset.i;keep();snd.init();mus.init();mus.hol('r'+mus.nr());mus.probe=1;mus.neu(mus.key());mus.set();opt()};
 $('oz').onclick=()=>{mus.probe=0;if(zur_=='pause'){zur_='menu';mus.set();set('pause')}else raus()};$('oa').onclick=$('po').onclick=optAuf;
