@@ -17,3 +17,9 @@ Die Handys verbinden sich direkt miteinander. Zum Finden nutzen sie den kostenlo
 ## Technik
 
 Alles steckt in `index.html`: Spiel, Schrift (Barlow Condensed, SIL Open Font License 1.1) und PeerJS 1.5.5 (MIT-Lizenz).
+
+## Eigener Weiterleitungsserver
+
+Im Mobilfunk finden Handys oft nicht direkt zueinander. Dann braucht es einen Weiterleitungsserver (TURN).
+Trag dafür in `turn.json` Benutzername und Passwort von einem kostenlosen ExpressTURN-Konto ein (Dashboard, Bereich „TURN Servers“).
+Ob alles klappt, zeigt im Spiel unter **Live** der Knopf **Verbindung testen**.
