@@ -1,0 +1,19 @@
+# Kurvenkratzer
+
+2D-Rennspiel im Browser, gebaut fürs Handy.
+
+**Spielen:** https://mogli-dot.github.io/kurvenkratzer/
+
+## Live mit Freunden
+
+1. Auf **Live** tippen, dann **Raum öffnen**.
+2. Oben auf **Einladen** tippen und den Link schicken, zum Beispiel per WhatsApp.
+3. Wer den Link öffnet, ist sofort im Raum. Ohne Anmeldung, ohne Konto.
+
+Bis zu sechs Fahrer pro Rennen, freie Plätze füllen Computergegner.
+
+Die Handys verbinden sich direkt miteinander. Zum Finden nutzen sie den kostenlosen Vermittlungsdienst von [PeerJS](https://peerjs.com). In manchen Mobilfunknetzen klappt die direkte Verbindung nicht, dann hilft WLAN.
+
+## Technik
+
+Alles steckt in `index.html`: Spiel, Schrift (Barlow Condensed, SIL Open Font License 1.1) und PeerJS 1.5.5 (MIT-Lizenz).
