@@ -10,7 +10,7 @@
 2. Oben auf **Einladen** tippen und den Link schicken, zum Beispiel per WhatsApp.
 3. Wer den Link öffnet, ist sofort im Raum. Ohne Anmeldung, ohne Konto.
 
-Bis zu sechs Fahrer pro Rennen, freie Plätze füllen Computergegner.
+Bis zu sechs Fahrer pro Rennen, dazu zehn Computergegner. Eigene Strecken lassen sich im Raum auswählen oder vorschlagen.
 
 Die Handys verbinden sich direkt miteinander. Zum Finden nutzen sie den kostenlosen Vermittlungsdienst von [PeerJS](https://peerjs.com). Finden die Handys im Mobilfunk nicht direkt zueinander, leiten kostenlose Relay-Server die Daten weiter (PeerJS und Open Relay von Metered). Wichtig: Wer den Raum öffnet, muss das Spiel offen haben, während die anderen beitreten.
 
