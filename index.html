@@ -544,7 +544,7 @@ const WA=[0,{n:'Rakete',c:'#d9281c'},{n:'Magnet',c:'#2463c9'},{n:'Ölfass',c:'#4
 /* DUR = so lange hält ein Teil, FCD = so lange ist das Feld danach leer, WCD = Pause nach einem Gadget. Teil 5 ist das Riesenauto */
 const DUR=[10,10,10,10,8,5],FCD=[9,9,9,9,14,11],WCD=3.5,GR=1.75;
 function bau(c){const b=i=>c.tl>>i&1;c.fv=(b(0)?1.03:1)*(b(1)?1.04:1)*(b(4)?1.02:1);c.ft=b(2)?1.05:1;c.fg=(b(0)?.2:0)+(b(3)?.7:0);c.fa=b(4)?1.25:1;c.fh=1+(b(2)?.9:0)+(b(3)?.6:0);c.fp=b(1)?.16:0}
-function mk(x){return Object.assign({x:0,y:0,a:0,vx:0,vy:0,st:0,idx:0,prog:0,along:0,lat:0,t:0,boost:0,sl:0,oil:0,off:0,stuck:0,wrong:0,fin:0,ln:0,lt:0,vf:0,vl:0,z:0,vz:0,fall:0,trick:0,luft:0,tl:0,fv:1,ft:1,fg:0,fa:1,fh:1,fp:0,pop:0,tm:[0,0,0,0,0],w:0,wc:0,wt:0,sd:0,slow:0,spin:0,imm:0,mag:0,mt:0,pull:0,tow:0,blind:0,ro:0,rc:'#b4bac4',rf:0,ne:0,p:0,nr:1,ma:1,fo:.52,wu:-1,wj:0,fern:0,peer:0,N:0,weg:0,rs:0,gz:1},x)}
+function mk(x){return Object.assign({x:0,y:0,a:0,vx:0,vy:0,st:0,idx:0,prog:0,along:0,lat:0,t:0,boost:0,sl:0,oil:0,off:0,stuck:0,wrong:0,fin:0,ln:0,lt:0,vf:0,vl:0,z:0,vz:0,fall:0,trick:0,luft:0,tl:0,fv:1,ft:1,fg:0,fa:1,fh:1,fp:0,pop:0,tm:[0,0,0,0,0],w:0,wc:0,wt:0,sd:0,slow:0,spin:0,imm:0,mag:0,mt:0,pull:0,tow:0,blind:0,ro:0,rc:'#b4bac4',rf:0,ne:0,p:0,nr:1,ma:1,fo:.52,wu:-1,wj:0,fern:0,peer:0,N:0,weg:0,rs:0,gz:1,kb:0,luc:0,luz:0,ram:0},x)}
 /* Stärke der Computergegner: Tempo, Aufholen, wie oft sie dich angreifen, wie gierig sie Kisten und Teile holen, ob sie dich blocken und rammen */
 const KG=[{sk:1,ab:-.06,auf:.07,ag:.8,st:7,wp:.7,fp:.5,blk:.25,ram:.25},{sk:1.035,ab:-.035,auf:.1,ag:.48,st:4.5,wp:.9,fp:.7,blk:.6,ram:.65},{sk:1.065,ab:-.02,auf:.13,ag:.32,st:3,wp:.98,fp:.85,blk:.85,ram:1}],kg=()=>KG[G&&G.live?G.kgl:save.kg]||KG[1];
 /* Startaufstellung: Platz i von n, [Punkte hinter der Linie, seitlich]. Bis sechs Autos zu zweit, sonst zu dritt nebeneinander */
@@ -565,6 +565,14 @@ const dist=c=>(c.prog+c.along)*W0.d,ev=(k,s,txt,o)=>{if(G.me.me&&!G.me.fin)G.ev.
 /* Sprechblasen der Gegner */
 const spruch=(c,L)=>{if(c.me||c.peer||G.time-G.szt<3.5||G.time<3)return;G.szt=G.time;c.sp=L[floor(random()*L.length)];c.spt=1.9};
 /* ---------- Gegner: suchen sich Felder und Kisten aus ---------- */
+/* Gegen das Aneinanderkleben. Jeder Gegner hat einen eigenen Rhythmus (mal Druck machen, mal rollen lassen) und will auf seinen eigenen Platz im Feld,
+   hält Abstand zum Vordermann und löst sich nach einer Berührung: der eine zieht davon, der andere lässt abreißen */
+const LUF=2.2;
+function rhythmus(c){const t=G.time,p=c.id*2.4;return 1+.035*sin(t*(.31+c.id%5*.045)+p)+.025*sin(t*(.73+c.id%3*.09)+p*1.7)}
+/* Vorn wird es zum Ende hin enger, damit der Sieg offen bleibt */
+const eigenerPlatz=c=>{const n=G.cars.length,z=((n-1)/2-c.id)*(n>6?17:9);return z>0?z*.8*mix(-.35,1,clamp((1-c.prog/(G.laps*W0.N))*2.2,0,1)):z};
+function abstand(c){let k=1;for(const o of G.cars)if(o!==c&&!o.fin&&!o.weg){const g=dist(o)-dist(c),l=abs(o.lat-c.lat);if(g>0&&g<11&&l<2.5&&o.vf<c.vf+1.5)k=min(k,mix(.86,.98,g/11))}return k}
+function loesen(A,B){const m=c=>c.me||c.peer&&!c.ki,v=dist(A)>=dist(B)?A:B,h=v===A?B:A;for(const[c,q]of[[v,1],[h,-1]])if(!m(c)&&!c.fern&&!(c.luz>0)){c.luc=q;c.luz=LUF*(.8+random()*.5);c.ram=0;c.ln=clamp((c.lat>(q>0?h:v).lat?1:-1)*(2.6+random()*2),-4.8,4.8)}}
 function pilot(c){const w=W0,N=w.N,v=c.vf,la=max(0,round((6+v*.34)/w.d)),j=(c.idx+la)%N,k=w.k[(c.idx+la+4)%N];
  let want=c.ln*.55+clamp(k*130,-3.6,3.6),fest=0;
  if(!c.me)for(const[art,L]of[[0,w.fe],[1,w.bx]]){for(let i=0;i<L.length;i+=art?3:1){const f=L[i],g=(f.i-c.idx+N)%N;if(g>24||g<1)continue;const id=art*50+i;if(c.wu!=id){c.wu=id;c.wj=art?(!c.w&&c.wc<=0&&random()<kg().wp?1+floor(random()*3):0):!(c.tl>>f.n&1)&&f.cd<=0&&(f.n!=4||c.prog>=N)&&random()<kg().fp?1:0}
@@ -573,7 +581,10 @@ function pilot(c){const w=W0,N=w.N,v=c.vf,la=max(0,round((6+v*.34)/w.d)),j=(c.id
  /* Blocken: Ist der Spieler knapp dahinter, zieht der Gegner auf seine Linie */
  const st=kg(),m=!c.me&&!c.fin&&G.time>st.st?opfer(c,15):0;if(m&&!fest){const g=dist(c)-dist(m),q=m.lat-c.lat;if(g>2.5&&abs(q)<4.5)want+=(m.lat-want)*st.blk;
   /* Rammen: Fährt der Spieler nebenan, drückt ihn der Gegner zur Seite */
-  else if(abs(g)<=3.6&&abs(q)<6.5)want=c.lat+q*(1+st.ram*1.4)*st.ram}
+  else if(abs(g)<=3.6&&abs(q)<6.5&&!(c.luz>0)){if(!(c.ram>0)&&G.time>(G.rz_||0)){c.ram=.9;G.rz_=G.time+mix(6.5,3.2,st.ram)}if(c.ram>0)want=c.lat+q*(1+st.ram*1.4)*st.ram}}
+ if(c.ram>0)c.ram-=DT;
+ /* Platz zur Seite lassen */
+ else if(!c.me&&!fest)for(const o of G.cars)if(o!==c&&!o.weg){const g=abs(dist(o)-dist(c)),l=c.lat-o.lat;if(g<6&&abs(l)<3.6)want+=(l>0||l==0&&c.id>o.id?1:-1)*(3.6-abs(l))*1.1}
  if(c.blind>0)want=sin(G.time*3+c.ln)*6;
  c.lt+=(clamp(want,-6,6)-c.lt)*.05;
  const p=w.p[j],a=w.a[j],tx=p[0]-sin(a)*c.lt,ty=p[1]+cos(a)*c.lt,e=wrap(atan2(ty-c.y,tx-c.x)-c.a);
@@ -596,7 +607,7 @@ function drive(c,st,br,dt){
   if(c.z<=0){c.z=0;const r=floor(abs(c.trick)/5.4);fx.landen(c,-c.vz,r);c.vz=0;if(c.me){c.t=min(1,c.t+.12+r*.3);if(r){G.stunts+=r;ev('stunt',7,r>1?'Doppel-Stunt!':'Stunt!')}}c.trick=0;c.luft=0}return}
  const ca=cos(c.a),sa=sin(c.a);let vf=c.vx*ca+c.vy*sa,vl=-c.vx*sa+c.vy*ca;
  c.off=abs(c.lat)>HW+1&&!(W0.kz[c.idx]>=0&&abs(quer(c)[0])<HW+1);
- let vm=c.vm*c.fv*c.k*(c.off&&!(c.rs>0)?min(.9,c.fo+c.fp):1)*(1+.06*c.sl)*(c.rs>0?1.1:1);const bo=c.boost>0;if(bo){vm*=1.3;c.boost-=dt}
+ let vm=c.vm*c.fv*c.k*(c.off&&!(c.rs>0)?min(.9,c.fo+c.fp):1)*(1+(c.me||c.peer?.06:.025)*c.sl)*(c.rs>0?1.1:1);const bo=c.boost>0;if(bo){vm*=1.3;c.boost-=dt}
  const schwer=c.slow>0||c.pull>0;if(c.slow>0){vm*=.5;c.slow-=dt}if(c.pull>0){vm*=.66;c.pull-=dt}if(c.tow>0){vm*=1.24;c.tow-=dt}if(c.blind>0){c.blind-=dt;if(!c.me)vm*=.86}
  c.st+=(st-c.st)*min(1,dt*11);
  let tr=c.tu*c.ft*clamp(.22+max(0,vf)/13,0,1)*(1-.2*clamp((vf-25)/25,0,1));
@@ -672,13 +683,17 @@ function vorfahrt(c){const w=W0,N=w.N;for(const k of w.kr)for(const[e,f]of[[k.i,
 function step(dt,inp){
  G.time+=dt;const me=G.me,n=G.cars,bz=G.live?lvMitte():0;G.quer=W0.kr.length&&me.me&&!me.fin?vorfahrt(me):0;
  for(const c of n){
-  c.k=c.me?1:c.sk;if(!c.me||c.fin)c.k*=1+clamp(((G.live?bz:dist(me))-dist(c))/800,kg().ab,kg().auf)*(me.me?1:0);
+  c.k=c.me?1:c.sk;if(!c.me||c.fin)c.k*=1+clamp(((G.live?bz:dist(me))+eigenerPlatz(c)-dist(c))/800,kg().ab,kg().auf)*(me.me?1:0);
+  if(!c.me){c.k*=rhythmus(c);if(c.luz>0){c.luz-=dt;c.k*=c.luc>0?1.07:.85}else c.k*=abstand(c)}
   let sog=0;if(c.vf>20&&c.z<=0)for(const o of n)if(o!==c){const g=dist(o)-dist(c);if(g>4&&g<20&&abs(o.lat-c.lat)<2)sog=1}c.sl=clamp(c.sl+(sog?1.5:-2)*dt,0,1);
   if(c.fern){fahrFern(c,dt);continue}if(!c.me&&W0.kr.length&&vorfahrt(c))c.k*=.74;if(c.me&&!c.fin&&!c.dnf)drive(c,inp.s,inp.b,dt);else drive(c,pilot(c),0,dt)}
  waffen(dt);
- for(let i=0;i<n.length;i++)for(let j=i+1;j<n.length;j++){const A=n[i],B=n[j];const ra=A.rs>0?GR:1,rb=B.rs>0?GR:1,gr=ra+rb>2?9.5:6;if(abs(A.x-B.x)>gr||abs(A.y-B.y)>gr||abs(A.z-B.z)>1.1||A.fall>0||B.fall>0||A.weg||B.weg)continue;const mA=A.ma*(ra>1?5:1),mB=B.ma*(rb>1?5:1),mb=mB/(mA+mB),ma=1-mb,ab=1.05*(ra+rb);let zu=0;
-  for(const u of[-1.2,1.2])for(const v of[-1.2,1.2]){const dx=B.x+cos(B.a)*v*rb-A.x-cos(A.a)*u*ra,dy=B.y+sin(B.a)*v*rb-A.y-sin(A.a)*u*ra,d=hypot(dx,dy)||.01;if(d<ab){const nx=dx/d,ny=dy/d,o=ab-d;zu=1;A.x-=nx*o*mb;A.y-=ny*o*mb;B.x+=nx*o*ma;B.y+=ny*o*ma;const r=(A.vx-B.vx)*nx+(A.vy-B.vy)*ny;if(r>0){const q=r*1.3;A.vx-=nx*q*mb;A.vy-=ny*q*mb;B.vx+=nx*q*ma;B.vy+=ny*q*ma;if(r>4&&(A.me||B.me))fx.hit(A.me?A:B,r*.7);if(G.kn&&(A===me||B===me)&&(A===G.kn.o||B===G.kn.o))G.kn.x=1}}}
+ for(let i=0;i<n.length;i++)for(let j=i+1;j<n.length;j++){const A=n[i],B=n[j];const ra=A.rs>0?GR:1,rb=B.rs>0?GR:1,gr=ra+rb>2?9.5:6;if(abs(A.x-B.x)>gr||abs(A.y-B.y)>gr||abs(A.z-B.z)>1.1||A.fall>0||B.fall>0||A.weg||B.weg)continue;const mA=A.ma*(ra>1?5:1),mB=B.ma*(rb>1?5:1),mb=mB/(mA+mB),ma=1-mb,ab=1.05*(ra+rb);let zu=0,kl=0;
+  for(const u of[-1.2,1.2])for(const v of[-1.2,1.2]){const dx=B.x+cos(B.a)*v*rb-A.x-cos(A.a)*u*ra,dy=B.y+sin(B.a)*v*rb-A.y-sin(A.a)*u*ra,d=hypot(dx,dy)||.01;if(d<ab){const nx=dx/d,ny=dy/d,o=ab-d;zu=kl=1;A.x-=nx*o*mb;A.y-=ny*o*mb;B.x+=nx*o*ma;B.y+=ny*o*ma;const r=(A.vx-B.vx)*nx+(A.vy-B.vy)*ny;if(r>0){const q=r*1.55;A.vx-=nx*q*mb;A.vy-=ny*q*mb;B.vx+=nx*q*ma;B.vy+=ny*q*ma;if(r>4&&(A.me||B.me))fx.hit(A.me?A:B,r*.7);if(G.kn&&(A===me||B===me)&&(A===G.kn.o||B===G.kn.o))G.kn.x=1}}}
+  /* Wer länger als einen Moment aneinander hängt, trennt sich */
+  if(kl){A.kb+=dt;B.kb+=dt;if(ra==rb&&(A.kb>.22||B.kb>.22))loesen(A,B)}
   if(zu&&ra!=rb){const z=ra>1?B:A,r=ra>1?A:B;if(!z.fern&&!z.fin&&!(z.imm>0))wirk(z,r,8)}}
+ for(const c of n)c.kb=max(0,c.kb-dt*.5);
  if(me.me&&!me.fin&&W0.kr.length)knapp(dt)
  for(const c of n)if(!c.fin&&!c.fern&&!c.dnf&&c.prog+c.along>=G.laps*W0.N){c.fin=G.time;c.place=++G.done;if(c===me&&c.me){if(G.live)lvZiel();else finish()}}
  G.order.sort((a,b)=>a.fin||b.fin?(a.fin||1e9)-(b.fin||1e9):dist(b)-dist(a));
