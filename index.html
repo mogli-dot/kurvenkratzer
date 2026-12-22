@@ -210,9 +210,17 @@ function bahn(c,fest){
 function kreuze(p,a){const N=p.length,K=[];for(let i=0;i<N;i++){const A=p[i],B=p[(i+1)%N];for(let j=i+20;j<N&&i+N-j>=20;j++){const C=p[j],D=p[(j+1)%N],e=abs(C[0]-A[0])+abs(C[1]-A[1]);if(e>14){j+=floor((e-9)/4.5);continue}
   const v=(P,Q,R)=>(Q[0]-P[0])*(R[1]-P[1])-(Q[1]-P[1])*(R[0]-P[0]),c=v(C,D,A),f=v(C,D,B);if((v(A,B,C)>0)!=(v(A,B,D)>0)&&(c>0)!=(f>0)){const u=c/(c-f);K.push({i,j,x:A[0]+(B[0]-A[0])*u,y:A[1]+(B[1]-A[1])*u,s:abs(sin(a[i]-a[j]))})}}}return K}
 /* Engster Radius und kleinster Abstand zweier Streckenteile. Rund um eine Kreuzung dürfen sich die Teile nahe kommen, aber nicht nebeneinander herlaufen. fl = eine Kreuzung ist zu flach */
-function mass(w){let r=999,s=999;const N=w.N,ab=(a,b)=>{const q=abs(a-b);return min(q,N-q)*w.d},ok=(i,j,e)=>w.kr.some(k=>{const A=max(ab(i,k.i),ab(j,k.j)),B=max(ab(i,k.j),ab(j,k.i)),m=min(A,B);return m<62&&e>=(max(0,m-7)*.5)**2});for(let i=0;i<w.N;i++){r=min(r,1/max(1e-4,abs(w.k[i])));if(i%2==0)for(let j=i+26;j<w.N;j+=2)if(i+w.N-j>26){const e=(w.p[i][0]-w.p[j][0])**2+(w.p[i][1]-w.p[j][1])**2;if(e<s*s&&!(w.kr.length&&ok(i,j,e)))s=Math.sqrt(e)}}return{r,s,L:w.N*w.d,kr:w.kr.length,fl:w.kr.some(k=>k.s<.72)}}
-/* Vergrößert eine gezeichnete Strecke, bis sie fahrbar ist. Gibt 0 zurück, wenn das nicht geht. */
-function passend(pts){let mx=0,my=0;for(const p of pts){mx+=p[0];my+=p[1]}mx/=pts.length;my/=pts.length;let f=1;for(let r=0;r<4;r++){const q=pts.map(p=>[160+(p[0]-mx)*f,-60+(p[1]-my)*f]),w=bahn(q),m=mass(w);if(m.s<5||m.fl)return 0;const g=max(27/m.r,42/m.s,800/m.L);if(g<=1.001)return m.L<2700?q:0;f*=g*1.02}return 0}
+function mass(w,fl=.72){let r=999,s=999;const N=w.N,ab=(a,b)=>{const q=abs(a-b);return min(q,N-q)*w.d},ok=(i,j,e)=>w.kr.some(k=>{const A=max(ab(i,k.i),ab(j,k.j)),B=max(ab(i,k.j),ab(j,k.i)),m=min(A,B);return m<62&&e>=(max(0,m-7)*.5)**2});for(let i=0;i<w.N;i++){r=min(r,1/max(1e-4,abs(w.k[i])));if(i%2==0)for(let j=i+26;j<w.N;j+=2)if(i+w.N-j>26){const e=(w.p[i][0]-w.p[j][0])**2+(w.p[i][1]-w.p[j][1])**2;if(e<s*s&&!(w.kr.length&&ok(i,j,e)))s=Math.sqrt(e)}}return{r,s,L:w.N*w.d,kr:w.kr.length,fl:w.kr.some(k=>k.s<fl)}}
+/* Vergrößert eine gezeichnete Strecke, bis sie fahrbar ist. Gibt 0 zurück, wenn das nicht geht.
+   Eigene Strecken dürfen enger sein als die festen: Haarnadeln ab 18 m Radius, Teile ab 30 m Abstand, flachere Kreuzungen */
+const EK={r:18,s:30,fl:.5};
+function passend(pts){let mx=0,my=0;for(const p of pts){mx+=p[0];my+=p[1]}mx/=pts.length;my/=pts.length;let q=pts.map(p=>[160+p[0]-mx,-60+p[1]-my]);
+ const gross=(q,g)=>q.map(p=>[160+(p[0]-160)*g,-60+(p[1]+60)*g]);
+ for(let r=0;r<60;r++){const w=bahn(q),m=mass(w,EK.fl);if(m.s<5||m.fl)return 0;const g=max(EK.s/m.s,800/m.L),n=q.length;
+  /* Zu spitze Ecken abrunden statt die ganze Strecke aufzublasen: der nächste Punkt rückt etwas zur Mitte seiner Nachbarn */
+  if(m.r<EK.r){const K=new Uint8Array(n);for(let i=0;i<w.N;i++)if(abs(w.k[i])>1/EK.r){let b=0,bd=1e18;for(let j=0;j<n;j++){const d=(q[j][0]-w.p[i][0])**2+(q[j][1]-w.p[i][1])**2;if(d<bd){bd=d;b=j}}K[b]=1}
+   q=q.map((p,j)=>{if(!K[j])return p;const a=q[(j+n-1)%n],c=q[(j+1)%n];return[p[0]*.7+(a[0]+c[0])*.15,p[1]*.7+(a[1]+c[1])*.15]});continue}
+  if(g<=1.001)return m.L<2700?q:0;q=gross(q,g*1.02)}return 0}
 /* ---------- Zufallsstrecke: gleiche Zahl = gleiche Strecke, auf jedem Gerät ---------- */
 function wurf(seed){const r=rng(seed*7919+17);for(let t=0;t<60;t++){const n=9+floor(r()*5),pts=[],ph=r()*6.283,ein=1+floor(r()*3),E=[];for(let i=0;i<ein;i++)E.push(floor(r()*n));
   for(let i=0;i<n;i++){const a=ph+(i+(r()-.5)*.55)/n*6.283185,R=(E.includes(i)?70+r()*50:135+r()*150)*1.05;pts.push([round(160+cos(a)*R*1.2),round(-60+sin(a)*R)])}
@@ -1228,8 +1236,8 @@ function bauSpeichern(){if(!E.pts)return 0;E.n=$('bn').value.replace(/[<>&"]/g,'
 $('bs').onclick=()=>{if(bauSpeichern()){welt();raus()}};$('bf').onclick=()=>{if(bauSpeichern()){world(wahl());start()}};
 const bc=$('bc'),eW=e=>{const r=bc.getBoundingClientRect();return[(e.clientX-r.left-r.width/2)/E.z+E.x,(e.clientY-r.top-r.height/2)/E.z+E.y]};
 bc.addEventListener('pointerdown',e=>{bc.setPointerCapture(e.pointerId);const p=eW(e);if(E.pts){let b=26/E.z,i=-1;E.pts.forEach((q,k)=>{const d=hypot(q[0]-p[0],q[1]-p[1]);if(d<b){b=d;i=k}});E.zieh=i;E.alt=E.pts.map(p=>p.slice())}else E.roh=[p]});
-bc.addEventListener('pointermove',e=>{if(E.zieh>=0){E.pts[E.zieh]=eW(e);E.w=bahn(E.pts);const m=mass(E.w);E.rot=m.r<21||m.s<36||m.fl;E.w.ra=[];E.w.tun=[];E.w.seen=[];E.w.gap=0}else if(E.roh){const p=eW(e),l=E.roh[E.roh.length-1];if(hypot(p[0]-l[0],p[1]-l[1])>5/E.z)E.roh.push(p)}});
-const warum=p=>mass(bahn(p)).fl?'Die Kreuzung ist zu schräg. Kreuze die Straße gerader.':'So liegt die Strecke zu eng. Zeichne sie größer.';
+bc.addEventListener('pointermove',e=>{if(E.zieh>=0){E.pts[E.zieh]=eW(e);E.w=bahn(E.pts);const m=mass(E.w,EK.fl);E.rot=m.r<15||m.s<25||m.fl;E.w.ra=[];E.w.tun=[];E.w.seen=[];E.w.gap=0}else if(E.roh){const p=eW(e),l=E.roh[E.roh.length-1];if(hypot(p[0]-l[0],p[1]-l[1])>5/E.z)E.roh.push(p)}});
+const warum=p=>mass(bahn(p),EK.fl).fl?'Die Kreuzung ist zu schräg. Kreuze die Straße gerader.':'So liegt die Strecke zu eng. Zeichne sie größer.';
 const bauEnde=()=>{if(E.zieh>=0){E.zieh=-1;E.rot=0;const q=passend(E.pts);if(q){E.pts=q;bInfo('Zieh an den Punkten, um die Form zu ändern.')}else{const t=warum(E.pts);E.pts=E.alt;bInfo(t)}neuE();return}
  if(E.roh){const r=E.roh;E.roh=0;let L=0,s=[0];for(let i=0;i<r.length;i++){const a=r[i],b=r[(i+1)%r.length];L+=hypot(a[0]-b[0],a[1]-b[1]);s.push(L)}if(r.length<8||L*E.z<260){bInfo('Das war zu kurz. Zeichne eine ganze Runde.');return}
   const n=clamp(round(L*E.z/62),8,16),q=[];let j=0;for(let i=0;i<n;i++){const d=L*i/n;while(s[j+1]<d)j++;const u=(d-s[j])/(s[j+1]-s[j]||1),a=r[j],b=r[(j+1)%r.length];q.push([mix(a[0],b[0],u),mix(a[1],b[1],u)])}
